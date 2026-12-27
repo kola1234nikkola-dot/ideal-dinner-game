@@ -16,6 +16,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Disable broken IPv6 on runner
+        run: |
+          sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 || true
+          sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1 || true
+
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -27,19 +32,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install system dependencies
+      - name: Install system dependencies and Apache Ant
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake gettext lld
+          sudo apt-get install -y git zip unzip ant openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake gettext lld
 
       - name: Install Buildozer and pinned Cython
         run: |
           python -m pip install --upgrade pip "setuptools<70.0" wheel
           pip install "cython==0.29.36" buildozer virtualenv
 
-      - name: Pre-install stable Android SDK build-tools 34.0.0
+      - name: Pre-install stable Android SDK build-tools 34.0.0 and link Ant
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
+          ln -sfn /usr/share/ant ~/.buildozer/android/platform/apache-ant-1.9.4
           SDKMGR=$(find /usr/local/lib/android/sdk -name "sdkmanager" | head -n 1)
           yes | "$SDKMGR" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
 
