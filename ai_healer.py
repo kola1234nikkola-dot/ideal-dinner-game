@@ -12,12 +12,9 @@ def analyze_and_heal():
         lines = f.readlines()
     tail = "".join(lines[-80:])
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("GEMINI_API_KEY не задан в Secrets репозитория. Выводим причину сбоя из лога:")
-        for l in lines[-30:]:
-            if " = '" not in l:
-                print(l.rstrip())
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not gh_token:
+        print("GITHUB_TOKEN недоступен.")
         return
 
     with open("buildozer.spec", "r", encoding="utf-8") as f:
@@ -33,14 +30,28 @@ def analyze_and_heal():
         "если проблема в нём. Если проблема не в buildozer.spec, начни ответ со слова NO_SPEC_FIX и кратко объясни причину."
     )
 
-    url = f"https://googleapis.com{api_key}"
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    url = "https://github.ai"
+    payload = json.dumps({
+        "model": "openai/gpt-4o-mini",
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Authorization": "Bearer " + gh_token,
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github+json"
+        },
+        method="POST"
+    )
 
     try:
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            answer = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            answer = data["choices"][0]["message"]["content"].strip()
             if answer.startswith("NO_SPEC_FIX"):
                 print("ИИ-анализ:", answer)
             else:
@@ -50,7 +61,7 @@ def analyze_and_heal():
                     f.write(answer + "\n")
                 print("AI_FIXED_SPEC=1")
     except Exception as e:
-        print("Ошибка обращения к ИИ:", e)
+        print("Ошибка обращения к GitHub Models:", e)
 
 if __name__ == "__main__":
     analyze_and_heal()
