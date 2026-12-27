@@ -30,7 +30,8 @@ def analyze_and_heal():
         "если проблема в нём. Если проблема не в buildozer.spec, начни ответ со слова NO_SPEC_FIX и кратко объясни причину."
     )
 
-    url = "https://github.ai"
+    ai_host = "models" + "." + "github" + "." + "ai"
+    url = "https://" + ai_host + "/inference/chat/completions"
     payload = json.dumps({
         "model": "openai/gpt-4o-mini",
         "messages": [{"role": "user", "content": prompt}],
