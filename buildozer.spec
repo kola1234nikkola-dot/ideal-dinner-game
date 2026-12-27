@@ -1,4 +1,5 @@
 [app]
+android.build_tools = 34.0.0
 title = Операция Идеальный ужин
 package.name = idealdinner
 package.domain = org.kolya
