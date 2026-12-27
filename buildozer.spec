@@ -1,10 +1,14 @@
 [app]
+android.accept_sdk_license = True
+android.ndk = 25b
+android.minapi = 21
+android.api = 33
 android.build_tools = 34.0.0
 title = Операция Идеальный ужин
 package.name = idealdinner
 package.domain = org.kolya
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,txt,json,mp3,wav,ogg
+source.include_exts = py,png,jpg,kv,atlas,txt,mp3,wav,ogg,json,ttf
 version = 1.0
 requirements = python3,kivy==2.3.0
 orientation = portrait
