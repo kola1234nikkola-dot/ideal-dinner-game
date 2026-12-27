@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   build:
@@ -47,7 +48,7 @@ jobs:
       - name: AI Auto-Healer on Failure
         if: failure()
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 ai_healer.py > healer_out.txt
           cat healer_out.txt
@@ -55,7 +56,7 @@ jobs:
             git config user.name "AI Build Healer"
             git config user.email "bot@https://github.com"
             git add buildozer.spec
-            git commit -m "AI Auto-Fix buildozer.spec [skip-loop]" || true
+            git commit -m "AI Auto-Fix buildozer.spec" || true
             git push
           fi
 
