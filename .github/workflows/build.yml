@@ -37,8 +37,11 @@ jobs:
           python -m pip install --upgrade pip "setuptools<70.0" wheel
           pip install "cython==0.29.36" buildozer virtualenv
 
-      - name: Patch Buildozer to ignore broken rc build-tools
-        run: python3 -c "import buildozer, os, pathlib; p = pathlib.Path(os.path.dirname(buildozer.__file__)) / 'targets' / 'android.py'; p.write_text(p.read_text().replace(\"'build-tools;' in line:\", \"'build-tools;' in line and 'rc' not in line:\")); print('Patched OK')"
+      - name: Pre-install stable Android SDK build-tools 34.0.0
+        run: |
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          SDKMGR=$(find /usr/local/lib/android/sdk -name "sdkmanager" | head -n 1)
+          yes | "$SDKMGR" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
 
       - name: Build APK (with log capture)
         run: |
