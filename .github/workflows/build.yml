@@ -65,22 +65,9 @@ jobs:
       - name: Build APK (with log capture)
         run: |
           set -o pipefail
+          echo "pip<25" > /tmp/pip_pin.txt
+          export PIP_CONSTRAINT=/tmp/pip_pin.txt
           yes | buildozer -v android debug 2>&1 | tee build.log
-
-      - name: AI Auto-Healer on Failure
-        if: failure()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 ai_healer.py > healer_out.txt
-          cat healer_out.txt
-          if grep -q "AI_FIXED_SPEC=1" healer_out.txt; then
-            git config user.name "AI Build Healer"
-            git config user.email "bot@github.com"
-            git add buildozer.spec
-            git commit -m "AI Auto-Fix buildozer.spec" || true
-            git push
-          fi
 
       - name: Upload APK
         if: success()
