@@ -92,6 +92,23 @@
           "fail_next": "neighbor_angry",
           "no_flag": "тётя_зина_отработана",
           "time_cost": 15
+        },
+        {
+          "text": "Поехать в город на машине (5 мин.)",
+          "need_item": "ключи от машины",
+          "next": "city_center",
+          "time_cost": 5
+        },
+        {
+          "text": "Выйти в город на центральную площадь",
+          "no_flag": "ключи_взяты",
+          "next": "city_center",
+          "time_cost": 15
+        },
+        {
+          "text": "Встретить родителей Алисы (начать ужин)",
+          "next": "finale_check",
+          "time_cost": 5
         }
       ]
     },
