@@ -310,7 +310,7 @@ class DinnerQuestApp(App):
         self.scroll.scroll_y = 1.0
 
         if scene.get("is_ending"):
-            bad_endings = {"ending_timeout", "bad", "fail"}
+            bad_endings = {"ending_timeout", "bad", "fail", "ending_vovka"}
             is_bad = scene.get("ending_type") == "bad" or self.current_scene_id in bad_endings
             col = "ff5555" if is_bad else "55ff55"
             title = scene.get("ending_title") or ("ВРЕМЯ ВЫШЛО" if is_bad else "ИТОГ ОПЕРАЦИИ")
@@ -338,7 +338,7 @@ class DinnerQuestApp(App):
                 continue
 
             hint = ""
-            if "stat_check" in ch:
+            if "stat_check" in ch and "проверка:" not in ch["text"].lower():
                 s_name, s_val = ch["stat_check"]
                 hint = f" [{s_name} {s_val}]"
             elif "need_item" in ch:
@@ -446,8 +446,11 @@ class DinnerQuestApp(App):
                 if "fail_reply" in chosen:
                     self.feedback_lines.append(f"[color=ee99ff]> {chosen['fail_reply']}[/color]")
                 if "fail_hp_change" in chosen:
-                    p["hp"] += chosen["fail_hp_change"]
+                    f_hp = chosen["fail_hp_change"]
+                    p["hp"] += f_hp
                     clamp_hp(p)
+                    col = "55ff55" if f_hp > 0 else "ff5555"
+                    self.feedback_lines.append(f"[color={col}][{f_hp:+d}] Нервы[/color]")
                 nxt = chosen.get("fail_next", chosen["next"])
         else:
             self.apply_rewards(chosen)
@@ -524,7 +527,8 @@ class DinnerQuestApp(App):
                     p["time_left"] -= 10
                     p["inventory"].append(pr)
                     self.refresh_ui()
-                    self.show_info("Доставка", f"Курьер привёз: {pr} (-300 руб., -10 мин.)!")
+                    if p["time_left"] > 0:
+                        self.show_info("Доставка", f"Курьер привёз: {pr} (-300 руб., -10 мин.)!")
 
                 b_ord.bind(on_release=order_prod)
                 lst.add_widget(b_ord)
