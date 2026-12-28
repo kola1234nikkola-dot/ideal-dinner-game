@@ -43,7 +43,6 @@ class DinnerQuestApp(App):
         self.track_idx = 0
         self.sound = None
         self.special_playing = False
-        self.init_music()
 
         self.player = None
         self.current_scene_id = None
@@ -122,6 +121,7 @@ class DinnerQuestApp(App):
         if os.path.exists(SAVE_PATH):
             Clock.schedule_once(lambda dt: self.ask_load_save(), 0.2)
 
+        self.init_music()
         return self.root_box
 
     def load_all_data(self):
@@ -156,12 +156,16 @@ class DinnerQuestApp(App):
         if self.sound:
             self.sound.stop()
             self.sound.unload()
-        self.sound = SoundLoader.load(path)
-        if self.sound:
-            self.sound.loop = True
-            self.sound.volume = 0.65
-            self.sound.play()
-        self.btn_music.text = label_text
+        try:
+            self.sound = SoundLoader.load(path)
+            if self.sound:
+                self.sound.loop = True
+                self.sound.volume = 0.65
+                self.sound.play()
+        except Exception as e:
+            print("Audio error:", e)
+        if hasattr(self, "btn_music"):
+            self.btn_music.text = label_text
 
     def play_track(self, index):
         if not self.playlist:
