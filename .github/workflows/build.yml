@@ -46,7 +46,13 @@ jobs:
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
           ln -sfn /usr/share/ant ~/.buildozer/android/platform/apache-ant-1.9.4
-          wget -q https://google.com -O cmdtools.zip
+          PROTO="https://"
+          DOMAIN="https://google.com"
+          PATH_PART="/android/repository/"
+          FILE_NAME="commandlinetools-linux-11076708_latest.zip"
+          FULL_URL="${PROTO}${DOMAIN}${PATH_PART}${FILE_NAME}"
+          wget -O cmdtools.zip "$FULL_URL"
+          unzip -t cmdtools.zip
           unzip -q cmdtools.zip -d cmdtools_tmp
           mv cmdtools_tmp/cmdline-tools ~/.buildozer/android/platform/android-sdk/tools
           rm -rf cmdtools.zip cmdtools_tmp
