@@ -72,13 +72,16 @@ class DinnerQuestApp(App):
         self.stats_label = Label(
             text="",
             size_hint_y=None,
-            height=dp(58),
+            height=dp(68),
             font_size="13sp",
             halign="left",
             valign="middle",
             markup=True,
         )
-        self.stats_label.bind(size=lambda inst, val: setattr(inst, "text_size", val))
+        self.stats_label.bind(
+            width=lambda inst, val: setattr(inst, "text_size", (max(10, val - dp(4)), None)),
+            texture_size=lambda inst, val: setattr(inst, "height", max(dp(54), val[1] + dp(8))),
+        )
         self.root_box.add_widget(self.stats_label)
 
         self.loc_label = Label(
@@ -111,7 +114,7 @@ class DinnerQuestApp(App):
         self.scroll.add_widget(self.story_label)
         self.root_box.add_widget(self.scroll)
 
-        self.choices_scroll = ScrollView(size_hint_y=None, height=dp(210))
+        self.choices_scroll = ScrollView(size_hint_y=None, height=dp(245))
         self.choices_box = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(6))
         self.choices_box.bind(minimum_height=self.choices_box.setter("height"))
         self.choices_scroll.add_widget(self.choices_box)
@@ -467,11 +470,25 @@ class DinnerQuestApp(App):
         self.current_scene_id = nxt
         self.refresh_ui()
 
+    def make_wrapped_button(self, text, bg_color=None, min_h=46):
+        kw = {"text": text, "size_hint_y": None, "height": dp(min_h), "font_size": "14sp"}
+        if bg_color is not None:
+            kw["background_color"] = bg_color
+        btn = Button(**kw)
+        btn.halign = "center"
+        btn.valign = "middle"
+        btn.padding = (dp(8), dp(8))
+        btn.bind(
+            width=lambda inst, w: setattr(inst, "text_size", (max(10, w - dp(16)), None)),
+            texture_size=lambda inst, ts: setattr(inst, "height", max(dp(min_h), ts[1] + dp(16))),
+        )
+        return btn
+
     def open_inventory_popup(self, *args):
         p = self.player
         item_actions = self.config_data.get("item_actions", {})
         box = BoxLayout(orientation="vertical", padding=dp(10), spacing=dp(8))
-        popup = Popup(title="Вещи и смартфон", content=box, size_hint=(0.9, 0.75))
+        popup = Popup(title="Вещи и смартфон", content=box, size_hint=(0.92, 0.78))
 
         scroll = ScrollView()
         lst = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(6))
@@ -483,7 +500,7 @@ class DinnerQuestApp(App):
             for item in list(p["inventory"]):
                 act = item_actions.get(item)
                 label_txt = f"{item} [Применить]" if act else item
-                btn = Button(text=label_txt, size_hint_y=None, height=dp(44))
+                btn = self.make_wrapped_button(label_txt)
 
                 def use_item(_, it=item, action=act):
                     popup.dismiss()
@@ -511,11 +528,9 @@ class DinnerQuestApp(App):
 
         if "смартфон" in p["inventory"]:
             for prod in ["валерьянка", "соус терияки"]:
-                b_ord = Button(
-                    text=f"Заказать: {prod} (300 руб., 10 мин.)",
-                    size_hint_y=None,
-                    height=dp(44),
-                    background_color=(0.2, 0.45, 0.6, 1),
+                b_ord = self.make_wrapped_button(
+                    f"Заказать: {prod} (300 руб., 10 мин.)",
+                    bg_color=(0.2, 0.45, 0.6, 1),
                 )
 
                 def order_prod(_, pr=prod):
@@ -545,7 +560,7 @@ class DinnerQuestApp(App):
         p = self.player
         recipes = self.config_data.get("crafting", [])
         box = BoxLayout(orientation="vertical", padding=dp(10), spacing=dp(8))
-        popup = Popup(title="Верстак и крафт", content=box, size_hint=(0.9, 0.75))
+        popup = Popup(title="Верстак и крафт", content=box, size_hint=(0.92, 0.78))
 
         scroll = ScrollView()
         lst = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(6))
@@ -554,11 +569,10 @@ class DinnerQuestApp(App):
         for rec in recipes:
             can_craft = rec["item_1"] in p["inventory"] and rec["item_2"] in p["inventory"]
             txt = f"{rec['item_1']} + {rec['item_2']} -> {rec['result']}"
-            btn = Button(
-                text=txt if can_craft else f"[Нет деталей] {txt}",
-                size_hint_y=None,
-                height=dp(48),
-                background_color=(0.2, 0.55, 0.3, 1) if can_craft else (0.25, 0.25, 0.25, 1),
+            btn = self.make_wrapped_button(
+                txt if can_craft else f"[Нет деталей] {txt}",
+                bg_color=(0.2, 0.55, 0.3, 1) if can_craft else (0.25, 0.25, 0.25, 1),
+                min_h=50,
             )
             if can_craft:
                 def do_craft(_, r=rec):
