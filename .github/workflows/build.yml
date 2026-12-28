@@ -67,7 +67,7 @@ jobs:
           set -o pipefail
           echo "pip<25" > /tmp/pip_pin.txt
           export PIP_CONSTRAINT=/tmp/pip_pin.txt
-          yes | buildozer -v android debug 2>&1 | tee build.log
+          (yes || true) | buildozer -v android debug 2>&1 | tee build.log
 
       - name: Upload APK
         if: success()
