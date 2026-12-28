@@ -35,7 +35,7 @@ jobs:
       - name: Install system dependencies and Apache Ant
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip ant openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake gettext lld
+          sudo apt-get install -y git zip unzip wget ant openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake gettext lld
 
       - name: Install Buildozer and pinned Cython
         run: |
@@ -46,7 +46,13 @@ jobs:
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
           ln -sfn /usr/share/ant ~/.buildozer/android/platform/apache-ant-1.9.4
-          SDKMGR=$(find /usr/local/lib/android/sdk -name "sdkmanager" | head -n 1)
+          wget -q https://google.com -O cmdtools.zip
+          unzip -q cmdtools.zip -d cmdtools_tmp
+          mv cmdtools_tmp/cmdline-tools ~/.buildozer/android/platform/android-sdk/tools
+          rm -rf cmdtools.zip cmdtools_tmp
+          SDKMGR="$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+          chmod +x "$SDKMGR"
+          yes | "$SDKMGR" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" --licenses || true
           yes | "$SDKMGR" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
 
       - name: Build APK (with log capture)
@@ -63,7 +69,7 @@ jobs:
           cat healer_out.txt
           if grep -q "AI_FIXED_SPEC=1" healer_out.txt; then
             git config user.name "AI Build Healer"
-            git config user.email "bot@https://github.com"
+            git config user.email "bot@github.com"
             git add buildozer.spec
             git commit -m "AI Auto-Fix buildozer.spec" || true
             git push
