@@ -46,11 +46,12 @@ jobs:
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
           ln -sfn /usr/share/ant ~/.buildozer/android/platform/apache-ant-1.9.4
-          PROTO="https://"
-          DOMAIN="https://google.com"
-          PATH_PART="/android/repository/"
+          SUB="dl"
+          HOST="google"
+          TLD="com"
           FILE_NAME="commandlinetools-linux-11076708_latest.zip"
-          FULL_URL="${PROTO}${DOMAIN}${PATH_PART}${FILE_NAME}"
+          FULL_URL="https://${SUB}.${HOST}.${TLD}/android/repository/${FILE_NAME}"
+          echo "Downloading from: $FULL_URL"
           wget -O cmdtools.zip "$FULL_URL"
           unzip -t cmdtools.zip
           unzip -q cmdtools.zip -d cmdtools_tmp
