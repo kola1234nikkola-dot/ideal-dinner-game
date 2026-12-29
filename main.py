@@ -12,6 +12,12 @@ if _os_f.path.exists(_fp):
 
 from kivy.clock import Clock
 from kivy.core.audio import SoundLoader
+import threading
+try:
+    from jnius import autoclass
+    _AndroidMP = autoclass('android.media.MediaPlayer')
+except Exception:
+    _AndroidMP = None
 from kivy.core.window import Window
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
@@ -162,19 +168,40 @@ class DinnerQuestApp(App):
     def _play_file(self, path, label_text):
         if not os.path.exists(path):
             return
-        if self.sound:
-            self.sound.stop()
-            self.sound.unload()
-        try:
-            self.sound = SoundLoader.load(path)
-            if self.sound:
-                self.sound.loop = True
-                self.sound.volume = 0.65
-                self.sound.play()
-        except Exception as e:
-            print("Audio error:", e)
         if hasattr(self, "btn_music"):
             self.btn_music.text = label_text
+        if getattr(self, "mp", None):
+            try:
+                if self.mp.isPlaying(): self.mp.stop()
+                self.mp.release()
+            except Exception: pass
+            self.mp = None
+        if self.sound:
+            try: self.sound.stop(); self.sound.unload()
+            except Exception: pass
+            self.sound = None
+        if _AndroidMP is not None:
+            try:
+                mp = _AndroidMP()
+                mp.setDataSource(path)
+                mp.setLooping(True)
+                mp.setVolume(0.65, 0.65)
+                mp.prepare()
+                mp.start()
+                self.mp = mp
+                return
+            except Exception:
+                self.mp = None
+        def _bg():
+            snd = SoundLoader.load(path)
+            def _run(_dt):
+                self.sound = snd
+                if self.sound:
+                    self.sound.loop = True
+                    self.sound.volume = 0.65
+                    self.sound.play()
+            Clock.schedule_once(_run, 0)
+        threading.Thread(target=_bg, daemon=True).start()
 
     def play_track(self, index):
         if not self.playlist:
