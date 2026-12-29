@@ -4,6 +4,12 @@ import os
 import random
 
 from kivy.app import App
+import os as _os_f
+from kivy.lang import Builder as _Bld
+_fp = _os_f.path.join(_os_f.path.dirname(_os_f.path.abspath(__file__)), 'game_font.ttf')
+if _os_f.path.exists(_fp):
+    _Bld.load_string("<Label>:\n    font_name: 'game_font.ttf'\n<Button>:\n    font_name: 'game_font.ttf'\n<TextInput>:\n    font_name: 'game_font.ttf'")
+
 from kivy.clock import Clock
 from kivy.core.audio import SoundLoader
 from kivy.core.window import Window
